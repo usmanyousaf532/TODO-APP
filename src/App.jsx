@@ -1,8 +1,9 @@
-import { Button } from "@/components/ui/button"
+import { RouterProvider } from "react-router-dom"
+import router from "./routes"
 const App = () => {
   return (
     <div className=''>
-      <Button>Click me</Button>
+      <RouterProvider router={router} />
     </div>
   )
 }
