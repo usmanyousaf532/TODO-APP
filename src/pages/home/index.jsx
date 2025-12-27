@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button";
 import {
     Table,
     TableBody,
@@ -6,14 +7,50 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
-import { Button } from "@/components/ui/Button";
-import { todos } from "../../constants/todo";
+import axios from "axios";
+import { Loader } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 const Home = () => {
+    const [data, setData] = useState([])
+    const [error, setError] = useState(null);
+    const [isLoading, setLoading] = useState(true);
+
+
+    const API = "https://api.freeapi.app/api/v1/todos";
+    const getApi = async () => {
+        try {
+            const res = await axios.get(API);
+        
+            setLoading(false);
+            setData(res.data?.data);
+
+
+
+        } catch (error) {
+            console.log(error);
+            setError(error);
+
+
+        }
+    }
+
+    useEffect(() => {
+        getApi()
+    }, []);
+    if (isLoading) {
+        return (
+            <div className="flex items-center justify-center h-screen ">
+                <Loader className="flex items-center justify-center animate-spin w-6 h-6" />
+                Loading content...
+            </div>
+        )
+    }
 
 
     return (
+
         <div className="p-6">
             <div className=" flex justify-between" >
                 <h2 className="text-xl font-semibold mb-4">Todo List</h2>
@@ -44,7 +81,7 @@ const Home = () => {
 
 
 
-                    {todos.map((todo) => (
+                    {data?.map((todo) => (
                         <TableRow key={todo._id}>
                             <TableCell className="font-medium">
                                 {todo.title}
@@ -77,6 +114,7 @@ const Home = () => {
                 </TableBody>
             </Table>
         </div>
+      
     );
 };
 
