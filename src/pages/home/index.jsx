@@ -11,6 +11,8 @@ import axios from "axios";
 import { Loader } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import api from "../../api";
+import { endpoint } from "../../utils/endpoint";
 
 const Home = () => {
     const [data, setData] = useState([])
@@ -18,10 +20,10 @@ const Home = () => {
     const [isLoading, setLoading] = useState(true);
 
 
-    const API = "https://api.freeapi.app/api/v1/todos";
+    
     const getApi = async () => {
         try {
-            const res = await axios.get(API);
+            const res = await api.get(endpoint.TODOS.GET_ALL_TODOS)
         
             setLoading(false);
             setData(res.data?.data);
