@@ -7,7 +7,6 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
-import axios from "axios";
 import { Loader } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -24,8 +23,8 @@ const Home = () => {
     const getApi = async () => {
         try {
             const res = await api.get(endpoint.TODOS.GET_ALL_TODOS)
-        
             setLoading(false);
+        
             setData(res.data?.data);
 
 
