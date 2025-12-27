@@ -1,10 +1,18 @@
-import { useState } from "react";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+
+
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { useState } from "react";
+import { toast } from "sonner";
+import api from "../../api";
+import { endpoint } from "../../utils/endpoint";
+import { useNavigate } from "react-router-dom";
 
 const CreateTodo = () => {
+
+    const navigate = useNavigate()
     const [formData, setFormData] = useState({
         title: "",
         description: "",
@@ -42,12 +50,28 @@ const CreateTodo = () => {
         return Object.keys(newErrors).length === 0;
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async(e) => {
         e.preventDefault();
 
         if (!validate()) return;
 
         console.log("Form Data:", formData);
+
+        try {
+            const res = await api.post(endpoint.TODOS.CREATE_TODO,{
+                description:formData.description,
+                title:formData.title
+
+            }
+        )
+        toast.success("TODO IS CREATED");
+
+        navigate("/")
+        } catch (error) {
+            console.log(error)
+            toast.error(error.response.data.errors[0].title)
+
+        }
 
         // ✅ Reset form after success
         setFormData({
