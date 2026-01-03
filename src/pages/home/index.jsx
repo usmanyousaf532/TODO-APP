@@ -7,24 +7,61 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
-import { Loader } from "lucide-react";
+import { Loader, Trash } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../../api";
 import { endpoint } from "../../utils/endpoint";
+import {
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+    DialogDescription,
+} from "@/components/ui/dialog"
+import { toast } from "sonner";
 
 const Home = () => {
     const [data, setData] = useState([])
     const [error, setError] = useState(null);
     const [isLoading, setLoading] = useState(true);
+    const [open, setOpen] = useState(false);
+    const [id, setId] = useState("")
+    const [isDeleting,setDeleting] = useState(false);
+
+    const handleOpen = (id) => {
+        setOpen(true);
+        setId(id);
+    }
+
+    const handleDelete = async () => {
+        try {
+            setDeleting(true);
+            const res = await api.delete(`${endpoint.TODOS.DELETE_TODO}/${id}`)
+            setDeleting(false)
+            setOpen(false)
+            getApi()
+
+            toast.success("successful")
+
+            
+        } catch (error) {
+            toast.error("failed")
+            
+        }
+
+    }
 
 
-    
+
     const getApi = async () => {
         try {
             const res = await api.get(endpoint.TODOS.GET_ALL_TODOS)
+
             setLoading(false);
-        
+            console.log(res.data);
+
+
             setData(res.data?.data);
 
 
@@ -72,6 +109,7 @@ const Home = () => {
                         <TableHead>Completed</TableHead>
                         <TableHead>Created At</TableHead>
                         <TableHead>Updated At</TableHead>
+                        <TableHead>Actions</TableHead>
 
 
                     </TableRow>
@@ -110,12 +148,40 @@ const Home = () => {
                             <TableCell>
                                 {new Date(todo.updatedAt).toLocaleDateString()}
                             </TableCell>
+                            <TableCell>
+                                <Trash className="text-red-700" onClick={() => handleOpen(todo._id)} />
+                            </TableCell>
+
+
                         </TableRow>
                     ))}
                 </TableBody>
             </Table>
+            <Dialog open={open} onOpenChange={setOpen}>
+                <DialogContent className="max-w-md">
+                    <DialogHeader>
+                        <DialogTitle>Delete Confirmation</DialogTitle>
+                        <DialogDescription>
+                            Are you sure you want to delete this item?
+                            This action cannot be undone.
+                        </DialogDescription>
+                    </DialogHeader>
+
+                    <div className="flex justify-end gap-3 mt-4">
+                        <Button  variant="outline" onClick={() => setOpen(false)}>
+                            Cancel
+                        </Button>
+
+                        <Button disabled ={isDeleting} variant="destructive" onClick={handleDelete} >
+                             {
+                                isDeleting?"Deleting " : "Yes,Delete"
+                            }
+                        </Button>
+                    </div>
+                </DialogContent>
+            </Dialog>
         </div>
-      
+
     );
 };
 
