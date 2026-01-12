@@ -7,7 +7,7 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
-import { Loader, Trash } from "lucide-react";
+import { Edit, Loader, Trash } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../../api";
@@ -110,6 +110,7 @@ const Home = () => {
                         <TableHead>Created At</TableHead>
                         <TableHead>Updated At</TableHead>
                         <TableHead>Actions</TableHead>
+                        
 
 
                     </TableRow>
@@ -151,6 +152,9 @@ const Home = () => {
                             <TableCell>
                                 <Trash className="text-red-700" onClick={() => handleOpen(todo._id)} />
                             </TableCell>
+                            <TableCell>
+                               <Link to={'/edit-todo'} state={{ todo}} ><Edit /></Link> 
+                            </TableCell>
 
 
                         </TableRow>
@@ -173,6 +177,7 @@ const Home = () => {
                         </Button>
 
                         <Button disabled ={isDeleting} variant="destructive" onClick={handleDelete} >
+                            
                              {
                                 isDeleting?"Deleting " : "Yes,Delete"
                             }

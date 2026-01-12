@@ -3,12 +3,22 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { useLocation, useNavigate } from "react-router-dom";
+import { endpoint } from "../../utils/endpoint";
+import api from "../../api";
 
 const EditTodo = () => {
+
+
+const navigate=useNavigate();
+  const location = useLocation()
+  const todo = location.state.todo;
+  console.log("🚀 ~ EditTodo ~ location:", todo)
+  
   // ✅ Pretend this data came from API
   const existingTodo = {
-    title: "Contribute ReactJs",
-    description: "Some description about todo which is optional",
+    title: todo.title,
+    description: todo.description,
   };
 
   const [formData, setFormData] = useState(existingTodo);
@@ -42,7 +52,7 @@ const EditTodo = () => {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!validate()) return;
@@ -50,6 +60,26 @@ const EditTodo = () => {
     console.log("Updated Todo:", formData);
 
     // API call would go here
+
+    try {
+      const endpoint_url = `${endpoint.TODOS.UPDATE_TODO}/${todo._id}`
+            const res = await api
+            .patch(endpoint_url,{
+                description:formData.description,
+                title:formData.title
+
+            }
+        )
+        navigate('/')
+
+        toast.success("TODO IS UPDATED");
+
+        navigate("/")
+        } catch (error) {
+            console.log(error)
+            toast.error(error.response.data.errors[0].title)
+
+        }
   };
 
   return (
